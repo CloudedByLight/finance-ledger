@@ -1,6 +1,6 @@
-import { fmtCurrency, splitCurrency } from '../lib/format';
+import { fmtCurrency, currencyParts } from '../lib/format';
 
-function Summary({ transactions, today = new Date() }) {
+function Summary({ transactions }) {
   const totalIncome = transactions
     .filter(t => t.type === "income")
     .reduce((sum, t) => sum + t.amount, 0);
@@ -10,10 +10,11 @@ function Summary({ transactions, today = new Date() }) {
     .reduce((sum, t) => sum + t.amount, 0);
 
   const balance = totalIncome - totalExpenses;
-  const { whole, cents } = splitCurrency(balance);
+  const { whole, cents } = currencyParts(balance);
   const isDeficit = balance < 0;
+  const sign = isDeficit ? '−' : '';
 
-  const asOf = today.toLocaleDateString('en-US', {
+  const asOf = new Date().toLocaleDateString('en-US', {
     month: 'long',
     day: 'numeric',
     year: 'numeric',
@@ -25,7 +26,7 @@ function Summary({ transactions, today = new Date() }) {
         <span className="eyebrow">Net Position</span>
         <div className={`balance-figure${isDeficit ? ' deficit' : ''}`}>
           <span className="currency">$</span>
-          <span>{isDeficit ? '−' : ''}{whole}</span>
+          <span>{sign}{whole}</span>
           <span className="cents">.{cents}</span>
         </div>
         <span className="balance-meta">As of {asOf}</span>
@@ -34,11 +35,11 @@ function Summary({ transactions, today = new Date() }) {
       <div className="hero-side">
         <div className="hero-stat">
           <span className="hero-stat-label">Income, received</span>
-          <span className="hero-stat-value income">${fmtCurrency(totalIncome)}</span>
+          <span className="hero-stat-value income">{fmtCurrency(totalIncome)}</span>
         </div>
         <div className="hero-stat">
           <span className="hero-stat-label">Outlays, recorded</span>
-          <span className="hero-stat-value expense">${fmtCurrency(totalExpenses)}</span>
+          <span className="hero-stat-value expense">{fmtCurrency(totalExpenses)}</span>
         </div>
       </div>
     </section>

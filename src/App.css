@@ -679,6 +679,14 @@
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .masthead,
+  .hero,
+  .section {
+    animation: none;
+  }
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 880px) {

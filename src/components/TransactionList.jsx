@@ -74,7 +74,7 @@ function TransactionList({ transactions, categories, onDelete }) {
                   {t.category}
                 </td>
                 <td className={`col-amount ${t.type === "income" ? "income" : "expense"}`}>
-                  {t.type === "income" ? "+" : "−"}${fmtCurrency(t.amount)}
+                  {t.type === "income" ? "+" : "−"}{fmtCurrency(t.amount)}
                 </td>
                 <td className="col-actions">
                   <button

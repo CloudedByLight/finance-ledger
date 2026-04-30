@@ -28,19 +28,17 @@ function App() {
     setTransactions(prev => prev.filter(t => t.id !== id));
   };
 
-  const today = new Date();
-
   return (
     <div className="app">
       <header className="masthead">
-        <div className="masthead-side">{fmtIssueLine(today)}</div>
+        <div className="masthead-side">{fmtIssueLine()}</div>
         <h1 className="masthead-title">
           The Finance <em>Ledger</em>
         </h1>
-        <div className="masthead-side right">{fmtMastheadDate(today)}</div>
+        <div className="masthead-side right">{fmtMastheadDate()}</div>
       </header>
 
-      <Summary transactions={transactions} today={today} />
+      <Summary transactions={transactions} />
 
       <section className="section category-chart">
         <CategoryChart transactions={transactions} categories={categories} />

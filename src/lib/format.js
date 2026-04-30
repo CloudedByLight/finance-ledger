@@ -1,11 +1,13 @@
+const usd = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+});
+
 export function fmtCurrency(n) {
-  return Math.abs(n).toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
+  return usd.format(Math.abs(n));
 }
 
-export function splitCurrency(n) {
+export function currencyParts(n) {
   const fixed = Math.abs(n).toFixed(2);
   const [whole, cents] = fixed.split('.');
   const wholeWithCommas = Number(whole).toLocaleString('en-US');

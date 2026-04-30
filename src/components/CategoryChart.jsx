@@ -80,7 +80,7 @@ function CategoryChart({ transactions, categories }) {
                   ))}
                 </Pie>
                 <Tooltip
-                  formatter={(value) => [`$${fmtCurrency(value)}`, '']}
+                  formatter={(value) => [fmtCurrency(value), '']}
                   separator=""
                   cursor={{ fill: 'rgba(21,20,15,0.04)' }}
                 />
@@ -95,7 +95,7 @@ function CategoryChart({ transactions, categories }) {
                   tickFormatter={(v) => `$${v}`}
                 />
                 <Tooltip
-                  formatter={(value) => [`$${fmtCurrency(value)}`, '']}
+                  formatter={(value) => [fmtCurrency(value), '']}
                   separator=""
                   cursor={{ fill: 'rgba(21,20,15,0.04)' }}
                 />
