@@ -1,1 +1,0 @@
-- [Project — Finance Ledger / Expense Tracker](project_finance_ledger.md) — Course-starter app; state-ownership and minimal-abstraction rules are deliberate, not gaps to fill

@@ -22,8 +22,6 @@ State ownership is deliberately split — `App` is a thin shell that holds only 
 
 When adding new state, follow the same rule: keep it in the lowest component that uses it; lift only when a sibling needs to read it.
 
-## Course-starter context
+## Naming
 
-Per `README.md`, this is the deliberate starting point for a Claude Code course: it "intentionally has a bug, poor UI, and messy code — all of which we fix together." Treat remaining flaws as the assignment, not as conventions to preserve. The original numeric-amount bug (string concat in `reduce`) has been fixed — amounts are now stored as numbers throughout.
-
-The npm package is named `finance-tracker` while the repo and README call it "Expense Tracker"; both names appear in the UI ("Finance Tracker" `<h1>`). Don't treat the mismatch as a bug unless the user asks to unify it.
+The npm package is named `finance-tracker` while the repo and README call it "Expense Tracker"; the UI title is "The Finance Ledger". Don't unify these unless asked.
