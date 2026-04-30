@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { fmtCurrency } from '../lib/format';
-import { CATEGORY_COLORS } from './CategoryChart';
+import { colorForCategory } from '../lib/categoryColors';
 
 function TransactionList({ transactions, categories, onDelete }) {
   const [filterType, setFilterType] = useState("all");
@@ -19,18 +19,13 @@ function TransactionList({ transactions, categories, onDelete }) {
     return b.id - a.id;
   });
 
-  const swatchFor = (cat) => {
-    const idx = categories.indexOf(cat);
-    return CATEGORY_COLORS[idx % CATEGORY_COLORS.length];
-  };
-
   return (
     <>
       <div className="section-head">
         <h2 className="section-title">
           The <em>Ledger</em>
         </h2>
-        <div className="filters" style={{ margin: 0 }}>
+        <div className="filters">
           <span className="filter-group">
             Type
             <select value={filterType} onChange={(e) => setFilterType(e.target.value)}>
@@ -74,7 +69,7 @@ function TransactionList({ transactions, categories, onDelete }) {
                 <td className="col-cat">
                   <span
                     className="swatch"
-                    style={{ background: swatchFor(t.category) }}
+                    style={{ background: colorForCategory(t.category, categories) }}
                   />
                   {t.category}
                 </td>

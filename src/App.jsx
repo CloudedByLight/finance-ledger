@@ -43,7 +43,7 @@ function App() {
       <Summary transactions={transactions} today={today} />
 
       <section className="section category-chart">
-        <CategoryChart transactions={transactions} />
+        <CategoryChart transactions={transactions} categories={categories} />
       </section>
 
       <section className="section add-transaction">

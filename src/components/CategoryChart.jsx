@@ -5,20 +5,9 @@ import {
   Tooltip, ResponsiveContainer,
 } from 'recharts';
 import { fmtCurrency } from '../lib/format';
+import { colorForCategory } from '../lib/categoryColors';
 
-const COLORS = [
-  '#15140f', // ink
-  '#8d2a2a', // oxblood
-  '#b35422', // terracotta
-  '#1e5e3a', // emerald
-  '#2c3e6b', // indigo
-  '#6b6a2a', // olive
-  '#6e3552', // plum
-];
-
-export const CATEGORY_COLORS = COLORS;
-
-function CategoryChart({ transactions }) {
+function CategoryChart({ transactions, categories }) {
   const [chartType, setChartType] = useState('pie');
 
   const totalsByCategory = transactions
@@ -43,6 +32,7 @@ function CategoryChart({ transactions }) {
           <button
             type="button"
             className={chartType === 'pie' ? 'active' : ''}
+            aria-pressed={chartType === 'pie'}
             onClick={() => setChartType('pie')}
           >
             Pie
@@ -51,6 +41,7 @@ function CategoryChart({ transactions }) {
           <button
             type="button"
             className={chartType === 'bar' ? 'active' : ''}
+            aria-pressed={chartType === 'bar'}
             onClick={() => setChartType('bar')}
           >
             Bar
@@ -77,12 +68,15 @@ function CategoryChart({ transactions }) {
                   stroke="#ece5d3"
                   strokeWidth={2}
                   label={({ name, percent }) =>
-                    `${name.toUpperCase()} · ${(percent * 100).toFixed(0)}%`
+                    `${name.toUpperCase()} · ${((percent ?? 0) * 100).toFixed(0)}%`
                   }
                   labelLine={{ stroke: '#15140f', strokeWidth: 0.5 }}
                 >
-                  {data.map((entry, index) => (
-                    <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
+                  {data.map((entry) => (
+                    <Cell
+                      key={entry.name}
+                      fill={colorForCategory(entry.name, categories)}
+                    />
                   ))}
                 </Pie>
                 <Tooltip
@@ -106,8 +100,11 @@ function CategoryChart({ transactions }) {
                   cursor={{ fill: 'rgba(21,20,15,0.04)' }}
                 />
                 <Bar dataKey="value" radius={[2, 2, 0, 0]}>
-                  {data.map((entry, index) => (
-                    <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
+                  {data.map((entry) => (
+                    <Cell
+                      key={entry.name}
+                      fill={colorForCategory(entry.name, categories)}
+                    />
                   ))}
                 </Bar>
               </BarChart>
