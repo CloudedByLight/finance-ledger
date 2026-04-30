@@ -4,7 +4,9 @@ import Summary from './components/Summary'
 import CategoryChart from './components/CategoryChart'
 import TransactionForm from './components/TransactionForm'
 import TransactionList from './components/TransactionList'
+import DateRangeFilter from './components/DateRangeFilter'
 import { fmtIssueLine, fmtMastheadDate } from './lib/format'
+import { computeRange, formatRangeLabel, isInRange } from './lib/dateRange'
 
 const categories = ["food", "housing", "utilities", "transport", "entertainment", "salary", "other"];
 
@@ -20,6 +22,8 @@ function App() {
     { id: 8, description: "Netflix", amount: 15, type: "expense", category: "entertainment", date: "2025-01-10" },
   ]);
 
+  const [dateRange, setDateRange] = useState({ preset: 'all', from: '', to: '' });
+
   const addTransaction = (transaction) => {
     setTransactions(prev => [...prev, transaction]);
   };
@@ -27,6 +31,10 @@ function App() {
   const deleteTransaction = (id) => {
     setTransactions(prev => prev.filter(t => t.id !== id));
   };
+
+  const range = computeRange(dateRange);
+  const visibleTransactions = transactions.filter(t => isInRange(t.date, range));
+  const rangeLabel = formatRangeLabel(range);
 
   return (
     <div className="app">
@@ -38,10 +46,20 @@ function App() {
         <div className="masthead-side right">{fmtMastheadDate()}</div>
       </header>
 
-      <Summary transactions={transactions} />
+      <div className="scope-bar">
+        <span className="eyebrow">Viewing</span>
+        <DateRangeFilter value={dateRange} onChange={setDateRange} />
+        {rangeLabel && <span className="scope-label">{rangeLabel}</span>}
+      </div>
+
+      <Summary
+        transactions={visibleTransactions}
+        rangeLabel={rangeLabel}
+        rangeEmpty={range?.empty === true}
+      />
 
       <section className="section category-chart">
-        <CategoryChart transactions={transactions} categories={categories} />
+        <CategoryChart transactions={visibleTransactions} categories={categories} />
       </section>
 
       <section className="section add-transaction">
@@ -50,7 +68,7 @@ function App() {
 
       <section className="section transactions">
         <TransactionList
-          transactions={transactions}
+          transactions={visibleTransactions}
           categories={categories}
           onDelete={deleteTransaction}
         />

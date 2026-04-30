@@ -8,7 +8,7 @@ import { fmtCurrency } from '../lib/format';
 import { colorForCategory } from '../lib/categoryColors';
 
 function CategoryChart({ transactions, categories }) {
-  const [chartType, setChartType] = useState('pie');
+  const [chartType, setChartType] = useState('bar');
 
   const totalsByCategory = transactions
     .filter(t => t.type === 'expense')
@@ -20,6 +20,8 @@ function CategoryChart({ transactions, categories }) {
   const data = Object.entries(totalsByCategory)
     .map(([name, value]) => ({ name, value }))
     .sort((a, b) => b.value - a.value);
+
+  const total = data.reduce((s, d) => s + d.value, 0);
 
   return (
     <>
@@ -53,7 +55,7 @@ function CategoryChart({ transactions, categories }) {
         {data.length === 0 ? (
           <p className="empty">No outlays recorded.</p>
         ) : (
-          <ResponsiveContainer width="100%" height={320}>
+          <ResponsiveContainer width="100%" height={340}>
             {chartType === 'pie' ? (
               <PieChart>
                 <Pie
@@ -62,8 +64,8 @@ function CategoryChart({ transactions, categories }) {
                   nameKey="name"
                   cx="50%"
                   cy="50%"
-                  outerRadius={120}
-                  innerRadius={64}
+                  outerRadius={124}
+                  innerRadius={72}
                   paddingAngle={1.5}
                   stroke="#ece5d3"
                   strokeWidth={2}
@@ -79,6 +81,24 @@ function CategoryChart({ transactions, categories }) {
                     />
                   ))}
                 </Pie>
+                <text
+                  x="50%"
+                  y="50%"
+                  dy={-10}
+                  textAnchor="middle"
+                  className="donut-center-eyebrow"
+                >
+                  TOTAL OUTLAYS
+                </text>
+                <text
+                  x="50%"
+                  y="50%"
+                  dy={18}
+                  textAnchor="middle"
+                  className="donut-center-amount"
+                >
+                  {fmtCurrency(total)}
+                </text>
                 <Tooltip
                   formatter={(value) => [fmtCurrency(value), '']}
                   separator=""
@@ -88,7 +108,12 @@ function CategoryChart({ transactions, categories }) {
             ) : (
               <BarChart data={data} margin={{ top: 16, right: 16, left: 0, bottom: 8 }}>
                 <CartesianGrid strokeDasharray="2 4" vertical={false} />
-                <XAxis dataKey="name" tickLine={false} axisLine={{ stroke: '#15140f' }} />
+                <XAxis
+                  dataKey="name"
+                  tickLine={false}
+                  axisLine={{ stroke: '#15140f' }}
+                  tickFormatter={(v) => v.toUpperCase()}
+                />
                 <YAxis
                   tickLine={false}
                   axisLine={false}

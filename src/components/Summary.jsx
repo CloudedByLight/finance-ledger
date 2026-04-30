@@ -1,6 +1,7 @@
 import { fmtCurrency, currencyParts } from '../lib/format';
+import { useAnimatedNumber } from '../lib/useAnimatedNumber';
 
-function Summary({ transactions }) {
+function Summary({ transactions, rangeLabel, rangeEmpty }) {
   const totalIncome = transactions
     .filter(t => t.type === "income")
     .reduce((sum, t) => sum + t.amount, 0);
@@ -10,15 +11,22 @@ function Summary({ transactions }) {
     .reduce((sum, t) => sum + t.amount, 0);
 
   const balance = totalIncome - totalExpenses;
-  const { whole, cents } = currencyParts(balance);
-  const isDeficit = balance < 0;
+
+  const animatedBalance = useAnimatedNumber(balance);
+  const animatedIncome = useAnimatedNumber(totalIncome);
+  const animatedExpenses = useAnimatedNumber(totalExpenses);
+
+  const { whole, cents } = currencyParts(animatedBalance);
+  const isDeficit = animatedBalance < 0;
   const sign = isDeficit ? '−' : '';
 
-  const asOf = new Date().toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const asOf = rangeEmpty
+    ? 'Awaiting date selection'
+    : rangeLabel || `As of ${new Date().toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      })}`;
 
   return (
     <section className="hero">
@@ -29,17 +37,17 @@ function Summary({ transactions }) {
           <span>{sign}{whole}</span>
           <span className="cents">.{cents}</span>
         </div>
-        <span className="balance-meta">As of {asOf}</span>
+        <span className="balance-meta">{asOf}</span>
       </div>
 
       <div className="hero-side">
         <div className="hero-stat">
           <span className="hero-stat-label">Income, received</span>
-          <span className="hero-stat-value income">{fmtCurrency(totalIncome)}</span>
+          <span className="hero-stat-value income">{fmtCurrency(animatedIncome)}</span>
         </div>
         <div className="hero-stat">
           <span className="hero-stat-label">Outlays, recorded</span>
-          <span className="hero-stat-value expense">{fmtCurrency(totalExpenses)}</span>
+          <span className="hero-stat-value expense">{fmtCurrency(animatedExpenses)}</span>
         </div>
       </div>
     </section>
