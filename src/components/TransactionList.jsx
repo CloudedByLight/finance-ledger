@@ -36,7 +36,7 @@ function TransactionList({ transactions, categories, onDelete }) {
             <th>Description</th>
             <th>Category</th>
             <th>Amount</th>
-            <th></th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
