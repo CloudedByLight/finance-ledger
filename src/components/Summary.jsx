@@ -1,4 +1,6 @@
-function Summary({ transactions }) {
+import { fmtCurrency, splitCurrency } from '../lib/format';
+
+function Summary({ transactions, today = new Date() }) {
   const totalIncome = transactions
     .filter(t => t.type === "income")
     .reduce((sum, t) => sum + t.amount, 0);
@@ -8,22 +10,38 @@ function Summary({ transactions }) {
     .reduce((sum, t) => sum + t.amount, 0);
 
   const balance = totalIncome - totalExpenses;
+  const { whole, cents } = splitCurrency(balance);
+  const isDeficit = balance < 0;
+
+  const asOf = today.toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
 
   return (
-    <div className="summary">
-      <div className="summary-card">
-        <h3>Income</h3>
-        <p className="income-amount">${totalIncome}</p>
+    <section className="hero">
+      <div className="hero-balance">
+        <span className="eyebrow">Net Position</span>
+        <div className={`balance-figure${isDeficit ? ' deficit' : ''}`}>
+          <span className="currency">$</span>
+          <span>{isDeficit ? '−' : ''}{whole}</span>
+          <span className="cents">.{cents}</span>
+        </div>
+        <span className="balance-meta">As of {asOf}</span>
       </div>
-      <div className="summary-card">
-        <h3>Expenses</h3>
-        <p className="expense-amount">${totalExpenses}</p>
+
+      <div className="hero-side">
+        <div className="hero-stat">
+          <span className="hero-stat-label">Income, received</span>
+          <span className="hero-stat-value income">${fmtCurrency(totalIncome)}</span>
+        </div>
+        <div className="hero-stat">
+          <span className="hero-stat-label">Outlays, recorded</span>
+          <span className="hero-stat-value expense">${fmtCurrency(totalExpenses)}</span>
+        </div>
       </div>
-      <div className="summary-card">
-        <h3>Balance</h3>
-        <p className="balance-amount">${balance}</p>
-      </div>
-    </div>
+    </section>
   );
 }
 

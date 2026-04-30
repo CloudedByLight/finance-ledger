@@ -4,6 +4,7 @@ import Summary from './components/Summary'
 import CategoryChart from './components/CategoryChart'
 import TransactionForm from './components/TransactionForm'
 import TransactionList from './components/TransactionList'
+import { fmtIssueLine, fmtMastheadDate } from './lib/format'
 
 const categories = ["food", "housing", "utilities", "transport", "entertainment", "salary", "other"];
 
@@ -27,19 +28,40 @@ function App() {
     setTransactions(transactions.filter(t => t.id !== id));
   };
 
+  const today = new Date();
+
   return (
     <div className="app">
-      <h1>Finance Tracker</h1>
-      <p className="subtitle">Track your income and expenses</p>
+      <header className="masthead">
+        <div className="masthead-side">{fmtIssueLine(today)}</div>
+        <h1 className="masthead-title">
+          The Finance <em>Ledger</em>
+        </h1>
+        <div className="masthead-side right">{fmtMastheadDate(today)}</div>
+      </header>
 
-      <Summary transactions={transactions} />
-      <CategoryChart transactions={transactions} />
-      <TransactionForm categories={categories} onAdd={addTransaction} />
-      <TransactionList
-        transactions={transactions}
-        categories={categories}
-        onDelete={deleteTransaction}
-      />
+      <Summary transactions={transactions} today={today} />
+
+      <section className="section category-chart">
+        <CategoryChart transactions={transactions} />
+      </section>
+
+      <section className="section add-transaction">
+        <TransactionForm categories={categories} onAdd={addTransaction} />
+      </section>
+
+      <section className="section transactions">
+        <TransactionList
+          transactions={transactions}
+          categories={categories}
+          onDelete={deleteTransaction}
+        />
+      </section>
+
+      <footer className="colophon">
+        <span>Set in Fraunces & Hanken Grotesk</span>
+        <span>Personal Edition · Privately Held</span>
+      </footer>
     </div>
   );
 }

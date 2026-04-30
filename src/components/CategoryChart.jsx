@@ -2,10 +2,21 @@ import { useState } from 'react';
 import {
   PieChart, Pie, Cell,
   BarChart, Bar, XAxis, YAxis, CartesianGrid,
-  Tooltip, Legend, ResponsiveContainer,
+  Tooltip, ResponsiveContainer,
 } from 'recharts';
+import { fmtCurrency } from '../lib/format';
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d', '#ff6b9d'];
+const COLORS = [
+  '#15140f', // ink
+  '#8d2a2a', // oxblood
+  '#b35422', // terracotta
+  '#1e5e3a', // emerald
+  '#2c3e6b', // indigo
+  '#6b6a2a', // olive
+  '#6e3552', // plum
+];
+
+export const CATEGORY_COLORS = COLORS;
 
 function CategoryChart({ transactions }) {
   const [chartType, setChartType] = useState('pie');
@@ -17,13 +28,18 @@ function CategoryChart({ transactions }) {
       return acc;
     }, {});
 
-  const data = Object.entries(totalsByCategory).map(([name, value]) => ({ name, value }));
+  const data = Object.entries(totalsByCategory)
+    .map(([name, value]) => ({ name, value }))
+    .sort((a, b) => b.value - a.value);
 
   return (
-    <div className="category-chart">
-      <div className="category-chart-header">
-        <h2>Spending by Category</h2>
+    <>
+      <div className="section-head">
+        <h2 className="section-title">
+          Spending by <em>Category</em>
+        </h2>
         <div className="chart-toggle" role="group" aria-label="Chart type">
+          <span className="label">View</span>
           <button
             type="button"
             className={chartType === 'pie' ? 'active' : ''}
@@ -31,6 +47,7 @@ function CategoryChart({ transactions }) {
           >
             Pie
           </button>
+          <span className="sep" />
           <button
             type="button"
             className={chartType === 'bar' ? 'active' : ''}
@@ -40,36 +57,65 @@ function CategoryChart({ transactions }) {
           </button>
         </div>
       </div>
-      {data.length === 0 ? (
-        <p className="empty">No expenses yet.</p>
-      ) : (
-        <ResponsiveContainer width="100%" height={300}>
-          {chartType === 'pie' ? (
-            <PieChart>
-              <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={100} label>
-                {data.map((entry, index) => (
-                  <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
-                ))}
-              </Pie>
-              <Tooltip formatter={(value) => `$${value}`} />
-              <Legend />
-            </PieChart>
-          ) : (
-            <BarChart data={data} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis />
-              <Tooltip formatter={(value) => `$${value}`} />
-              <Bar dataKey="value">
-                {data.map((entry, index) => (
-                  <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
-                ))}
-              </Bar>
-            </BarChart>
-          )}
-        </ResponsiveContainer>
-      )}
-    </div>
+
+      <div className="chart-frame">
+        {data.length === 0 ? (
+          <p className="empty">No outlays recorded.</p>
+        ) : (
+          <ResponsiveContainer width="100%" height={320}>
+            {chartType === 'pie' ? (
+              <PieChart>
+                <Pie
+                  data={data}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  outerRadius={120}
+                  innerRadius={64}
+                  paddingAngle={1.5}
+                  stroke="#ece5d3"
+                  strokeWidth={2}
+                  label={({ name, percent }) =>
+                    `${name.toUpperCase()} · ${(percent * 100).toFixed(0)}%`
+                  }
+                  labelLine={{ stroke: '#15140f', strokeWidth: 0.5 }}
+                >
+                  {data.map((entry, index) => (
+                    <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip
+                  formatter={(value) => [`$${fmtCurrency(value)}`, '']}
+                  separator=""
+                  cursor={{ fill: 'rgba(21,20,15,0.04)' }}
+                />
+              </PieChart>
+            ) : (
+              <BarChart data={data} margin={{ top: 16, right: 16, left: 0, bottom: 8 }}>
+                <CartesianGrid strokeDasharray="2 4" vertical={false} />
+                <XAxis dataKey="name" tickLine={false} axisLine={{ stroke: '#15140f' }} />
+                <YAxis
+                  tickLine={false}
+                  axisLine={false}
+                  tickFormatter={(v) => `$${v}`}
+                />
+                <Tooltip
+                  formatter={(value) => [`$${fmtCurrency(value)}`, '']}
+                  separator=""
+                  cursor={{ fill: 'rgba(21,20,15,0.04)' }}
+                />
+                <Bar dataKey="value" radius={[2, 2, 0, 0]}>
+                  {data.map((entry, index) => (
+                    <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
+                  ))}
+                </Bar>
+              </BarChart>
+            )}
+          </ResponsiveContainer>
+        )}
+      </div>
+    </>
   );
 }
 
