@@ -10,8 +10,8 @@ function TransactionForm({ categories, onAdd }) {
     e.preventDefault();
     if (!description || !amount) return;
 
-    const parsedAmount = parseFloat(amount);
-    if (!Number.isFinite(parsedAmount)) return;
+    const parsedAmount = Number(amount);
+    if (!Number.isFinite(parsedAmount) || parsedAmount <= 0) return;
 
     onAdd({
       id: Date.now(),
@@ -52,6 +52,7 @@ function TransactionForm({ categories, onAdd }) {
           <input
             type="number"
             step="0.01"
+            min="0.01"
             placeholder="0.00"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
