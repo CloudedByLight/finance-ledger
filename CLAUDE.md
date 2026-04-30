@@ -15,10 +15,10 @@ Single-page React 19 + Vite app. No routing, no global store, no API layer, no c
 
 State ownership is deliberately split — `App` is a thin shell that holds only what genuinely needs to be shared:
 
-- **`App`** (`src/App.jsx`) owns the canonical `transactions` array and an `addTransaction` callback. The `categories` list is a module-scope const since it never changes. App passes data and the add-callback down; it does not hold form or filter state.
+- **`App`** (`src/App.jsx`) owns the canonical `transactions` array and the `addTransaction` / `deleteTransaction` callbacks. The `categories` list is a module-scope const since it never changes. App passes data and the mutation callbacks down; it does not hold form or filter state.
 - **`Summary`** (`src/components/Summary.jsx`) takes `transactions` and computes `totalIncome` / `totalExpenses` / `balance` itself. Recomputed on every render rather than memoized.
 - **`TransactionForm`** (`src/components/TransactionForm.jsx`) owns its own input state (description, amount, type, category) locally, parses the amount with `parseFloat` + a `Number.isFinite` guard, and calls `onAdd(transaction)` with a fully-formed record (id stamped via `Date.now()`, date via `new Date().toISOString().split('T')[0]`).
-- **`TransactionList`** (`src/components/TransactionList.jsx`) owns its own filter state (`filterType`, `filterCategory`) locally and derives the filtered view inline.
+- **`TransactionList`** (`src/components/TransactionList.jsx`) owns its own filter state (`filterType`, `filterCategory`) locally and derives the filtered view inline. Each row renders a Delete button in an "Actions" column that calls `onDelete(id)` after a `window.confirm` prompt.
 
 When adding new state, follow the same rule: keep it in the lowest component that uses it; lift only when a sibling needs to read it.
 
